@@ -1,0 +1,97 @@
+import psutil
+import sys
+import os
+import time
+import schedule
+
+def PlatformSurvillance(FolderName):           #folder banvel aani mg log file
+    Border = "-"*50
+
+    Ret = False
+
+    Ret = os.path.exists(FolderName)
+
+    if(Ret == True):
+        Ret = os.path.isdir(FolderName)         #folder aahe ka te check krnar
+        if(Ret == False):
+            print("Unable to proceed as directory is existing but it is not a directory ")
+            return                                  #main kade janar
+    else:
+        os.mkdir(FolderName)                     #folder nasel tr banavnar
+        print("Directory for the log file gets created successfully")
+
+    timestamp = time.strftime("%Y-%m-%d_%H-%M-%S")                 #strftime -- > string format madhe time
+
+    FileName = os.path.join(FolderName,"Marvellous_%s.log" %timestamp)            # %s --> timestamp janar ithe
+    fobj = open(FileName,"w")        #create honar file
+    print(f"Log file gets successfully created with name {FileName}")  
+
+    fobj.write(Border+"\n")
+    fobj.write("---Marvellous Platform Survillance System---\n")
+    fobj.write("Log file gets created at : "+timestamp+"\n")
+    fobj.write(Border+"\n\n")
+
+    fobj.write("-------------------------System Report-------------------------------\n")
+
+    fobj.write("Number of active CPU cores : %s \n" %psutil.cpu_count())
+    fobj.write("CPU Usage : %s %%\n" %psutil.cpu_percent())
+    fobj.write(Border+"\n")
+
+    fobj.write("\n\n\n\n\n\n\n\n\n\n\n\n\n")
+
+    fobj.write(Border+"\n")
+    fobj.write("------------------------End of log File-------------------------------")
+    fobj.write(Border+"\n")
+
+    fobj.close()
+
+def main():
+    Border = "-"*50
+    print(Border)
+    print("---Marvellous Platform Survillance System---")
+    print(Border)
+
+    #--h and --u handling
+    if(len(sys.argv)==2):
+        if(sys.argv[1] == "--h" or sys.argv[1] == "--H"):
+            print("This Automation Script is used to perform")
+            print("1: It fetch the information of running processes")
+            print("2: It fetch information about the primary storage as RAM")
+            print("3: It fetch the information about the secondary storage as HDD")
+            print("4: It fetch the information about the microprocessor")
+            print("5: It gets auto scheduled periodically")
+            print("6: It maintains all records into log files")
+            print("7: It sends the log files through mail periodically")
+
+        elif(sys.argv[1] == "--u" or sys.argv[1] == "--U"):
+            print("Use the Automation Script as :")
+            print(f"python {sys.argv[0]} Time_Interval Folder_Name")
+            print("Time_Interval: Time in minutes for periodic execution")
+            print("Folder_Name : Name of folder for the log file creation")
+        else:
+            print("Unable to proceed as there is no matching argument")
+            print("Please use --h or --u flag for getting more details")
+
+    #Actual project code
+    elif(len(sys.argv)==3):
+
+        #print("CPU Usage : ",psutil.cpu_percent())
+        print("Schedular Started Successfully")
+        print("Press Ctrl + C to abort the Automation Script")
+        schedule.every(int(sys.argv[1])).minutes.do(PlatformSurvillance, sys.argv[2])
+
+        while True:
+            schedule.run_pending()
+            time.sleep(1)
+
+    else:                                #argument chya count cha aahe
+        print("Invalid number of arguments")
+        print("Unable to proceed as arguments are not matching")
+        print("Please use --h or --u flag for getting more details")
+
+    print(Border)
+    print("Thank You for using our Automation System")
+    print(Border)
+
+if __name__ =="__main__":
+    main()
